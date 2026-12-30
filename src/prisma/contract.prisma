@@ -1,0 +1,39 @@
+// use prisma-8
+
+capabilities {
+  +postgres15
+  +postgresDriver
+}
+
+model User {
+  id     Uuid            @id @onCreate(uuid(7))
+  name   String
+  email  String          @unique
+  owned  Document[]
+  shares DocumentShare[]
+}
+
+model Document {
+  id        Uuid               @id @onCreate(uuid(7))
+  title     String
+  content   String             @default("")
+  ownerId   Uuid
+  owner     User               @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  shares    DocumentShare[]
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@index([ownerId])
+}
+
+model DocumentShare {
+  id         Uuid               @id @onCreate(uuid(7))
+  documentId Uuid
+  document   Document           @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  userId     Uuid
+  user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  temporal.CreatedAt
+
+  @@unique([documentId, userId])
+  @@index([userId])
+}
